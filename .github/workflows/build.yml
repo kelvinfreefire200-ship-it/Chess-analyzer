@@ -31,7 +31,14 @@ jobs:
           gradle-version: 8.9
       - name: Build debug APK
         working-directory: ChessArrowAnalyzer
-        run: gradle assembleDebug --stacktrace
+        shell: bash
+        run: |
+          set -o pipefail
+          gradle assembleDebug --console=plain 2>&1 | tee build.log
+      - name: MOSTRAR O ERRO (tire print daqui)
+        if: failure()
+        working-directory: ChessArrowAnalyzer
+        run: grep -n -E "^e: |What went wrong|error:|Execution failed|Could not|not found|Unresolved" -A4 build.log | head -50
       - uses: actions/upload-artifact@v4
         with:
           name: ChessArrowAnalyzer-apk
